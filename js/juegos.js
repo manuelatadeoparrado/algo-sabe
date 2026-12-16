@@ -457,7 +457,7 @@ Juegos.coche = function (ctx) {
       huella: r
     };
     return {
-      frase: r.choques > 1 ? `te has comido ${r.choques} cosas. normal, no se veia nada` : `has llegado. viendo ${ruido.cuenta + r.vistos} cosas q no pediste`,
+      frase: r.choques > 1 ? `te has comido ${r.choques} cosas. normal, no se veía nada` : `has llegado. viendo ${ruido.cuenta + r.vistos} cosas q no pediste`,
       cifras: `${r.vistos} cosas han caido · ${ruido.cuenta} se te han pegado al cristal · has cerrado ${r.cerrados}`,
       huella: Object.assign(r, { vistos: ruido.cuenta + r.vistos })
     };
@@ -565,7 +565,7 @@ Juegos.julio = function (ctx) {
 
   ctx.alAcabar(() => {
     if (real) return {
-      frase: r.lanzamientos ? `${r.lanzamientos} pelotas. este perro no sale en ningún dato` : 'ni una pelota? el perro te esperaba',
+      frase: r.lanzamientos ? `${r.lanzamientos} pelotas. este perro no sale en ningún dato` : '¿ni una pelota? el perro te esperaba',
       cifras: `${r.lanzamientos} lanzamientos · 0 likes · 1 perro de verdad`,
       huella: r
     };
@@ -603,27 +603,27 @@ Juegos.compras = function (ctx) {
   const eur = (n) => n.toFixed(2).replace('.', ',') + ' EUR';
   const v = document.createElement('div');
   v.className = real ? 'vestir armario-real' : 'vestir tienda';
+  const ETI = { cabeza: 'cabeza', arriba: 'arriba', abajo: 'abajo', pies: 'pies' };
+  const prod = (p, i) => real
+    ? `<button type="button" class="producto" data-i="${i}"><span class="producto-foto">${iconoRopa(p)}</span><span class="producto-nombre">${p.nombre}</span></button>`
+    : `<button type="button" class="producto" data-i="${i}"><span class="producto-foto">${iconoRopa(p)}<em class="producto-dto">-40%</em></span><span class="producto-nombre">${p.nombre.toUpperCase()}</span><span class="producto-precio"><s>${eur(p.precio / 0.6)}</s> <b>${eur(p.precio)}</b></span></button>`;
+  const cuerpo2 = `
+    <div class="v2-barra"><p class="v2-reto">${real ? 'Viste a Algo lo más rápido que puedas' : 'Viste a Algo antes de que se acabe el tiempo'}</p><p class="v2-marcador"><b id="v2-faltan">0 / 4</b><span id="v2-seg">0 s</span></p></div>
+    <div class="rejilla v2-ropa">${lista.map(prod).join('')}</div>
+    <div class="look v2-algo"><div class="look-foto"><span class="cuerpo"><span class="sombra"></span><img src="img/pose-1.webp" alt="Algo"></span></div></div>
+    <div class="huecos v2-huecos">${zonas.map((z) => `<div class="hueco" data-zona="${z}"><i>?</i><span>${ETI[z]}</span></div>`).join('')}</div>`;
+  v.classList.add('v2');
   if (real) {
-    v.innerHTML = `
-      <aside class="look"><div class="look-foto"><span class="cuerpo"><span class="sombra"></span><img src="img/pose-1.webp" alt="Algo"></span></div>
-        <div class="huecos">${zonas.map((z) => `<div class="hueco" data-zona="${z}"><span>${z}</span></div>`).join('')}</div></aside>
-      <div class="rejilla-real">
-        <p class="rejilla-titulo">lo q hay en el armario</p>
-        <div class="rejilla">${lista.map((p, i) => `<button type="button" class="producto" data-i="${i}"><span class="producto-foto">${iconoRopa(p)}</span><span class="producto-nombre">${p.nombre}</span></button>`).join('')}</div>
-      </div>`;
+    v.innerHTML = cuerpo2;
   } else {
     v.innerHTML = `
       <header class="tienda-cab"><span class="tienda-menu">MUJER · HOMBRE · NUEVO</span><b class="tienda-logo">ALGO STORE</b><span class="tienda-cesta" id="cesta">CESTA (0)</span></header>
       <p class="tienda-patro">Patrocinado · @algo.store · <b>Ver tienda</b></p>
-      <div class="tienda-cuerpo">
-        <aside class="look"><div class="look-foto"><span class="cuerpo"><span class="sombra"></span><img src="img/pose-1.webp" alt="Algo"></span></div>
-          <p class="look-titulo">TU LOOK</p>
-          <div class="huecos">${zonas.map((z) => `<div class="hueco" data-zona="${z}"><span>${z.toUpperCase()}</span></div>`).join('')}</div></aside>
-        <div class="rejilla">${lista.map((p, i) => `<button type="button" class="producto" data-i="${i}"><span class="producto-foto">${iconoRopa(p)}<em class="producto-dto">-40%</em></span><span class="producto-nombre">${p.nombre.toUpperCase()}</span><span class="producto-precio"><s>${eur(p.precio / 0.6)}</s> <b>${eur(p.precio)}</b></span></button>`).join('')}</div>
-      </div>`;
+      <div class="v2-cuerpo">${cuerpo2}</div>`;
   }
   ctx.zona.appendChild(v);
   const cesta = v.querySelector('#cesta');
+  const crono = setInterval(() => { const e = v.querySelector('#v2-seg'); if (e) e.textContent = Math.round((performance.now() - inicio) / 1000) + ' s'; }, 500);
 
   function poner(p) {
     Sonido.play('ropa');
@@ -631,6 +631,7 @@ Juegos.compras = function (ctx) {
     if (!h.classList.contains('lleno')) r.puestos++;
     h.classList.add('lleno');
     h.innerHTML = `${iconoRopa(p)}<span>${real ? p.nombre : p.nombre.toUpperCase()}</span>`;
+    v.querySelector('#v2-faltan').textContent = `${r.puestos} / 4`;
     const reac = real ? ['te queda bien', 'me gusta', 'ese sí'] : ['uy, te queda genial', 'ese lo tiene todo el mundo', 'ya casi eres influencer', 'lo sabía, tienes estilo'];
     ctx.decir(reac[Math.floor(Math.random() * reac.length)]);
     const look = v.querySelector('.look-foto'); if (look) { look.classList.remove('pop'); void look.offsetWidth; look.classList.add('pop'); }
@@ -770,17 +771,17 @@ Juegos.compras = function (ctx) {
   ctx.alAcabar(() => {
     r.segundos = Math.round((performance.now() - inicio) / 1000);
     if (real) return {
-      frase: r.puestos >= 4 ? `te has vestido en ${r.segundos} s. gratis` : 'te lo has puesto a tu manera',
+      frase: r.puestos >= 4 ? `te has vestido en ${r.segundos} s. gratis` : 'se acabó el tiempo',
       cifras: `${r.puestos} prendas · 0 € · 0 anuncios`,
       huella: r
     };
     return {
       frase: `llevas ${euros(r.cesta)} en la cesta`,
-      cifras: `${r.compras} compras · te han sacado de la tienda ${r.desvios} veces · has dicho q no ${r.noGracias} veces`,
+      cifras: `${r.compras} compras · te han sacado de la tienda ${plural(r.desvios, 'vez', 'veces')} · has dicho q no ${plural(r.noGracias, 'vez', 'veces')}`,
       huella: r
     };
   });
-  return () => { ts.forEach((t) => { clearTimeout(t); clearInterval(t); }); ruido && ruido.parar(); };
+  return () => { clearInterval(crono); ts.forEach((t) => { clearTimeout(t); clearInterval(t); }); ruido && ruido.parar(); };
 };
 
 // =============================================================
@@ -956,7 +957,7 @@ Juegos.maqueta = function (ctx) {
 
   ctx.alAcabar(() => {
     acabado = true;
-    if (real) return { frase: r.caida ? `se cayo en el piso ${r.pisos + 1}. pero lo has hecho tu` : `${r.pisos} pisos. a tu ritmo`, cifras: `${r.pisos} pisos · 0 avisos · nadie mirando`, huella: r };
+    if (real) return { frase: r.caida ? `se cayó en el piso ${r.pisos + 1}. pero lo has hecho tú` : `${r.pisos} pisos. a tu ritmo`, cifras: `${r.pisos} pisos · 0 avisos · nadie mirando`, huella: r };
     return {
       frase: `${r.pisos} pisos y ${r.avisos} avisos. q importante era todo, ¿no?`,
       cifras: `${r.avisos} anuncios chocaron con tu maqueta · y ${r.delante} te taparon la vista`,

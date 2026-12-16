@@ -256,9 +256,9 @@ const visitados = new Set();
 let ini = 0, nIni = 0;
 const FRASES_INI = {
   primera: ['oye, investiga q hay por mi habitación', 'no te quedes ahí. mira lo q tengo por aquí'],
-  juego: (o) => [`mira ${o.nombre}. tócalo`, `${o.nombre} brilla. por algo será`, `${o.nombre}... creo q te va a gustar`],
-  cosa: (o) => [`¿has mirado ${o.nombre}? yo lo tengo muy visto`, `ahí hay algo en ${o.nombre}. toca, toca`],
-  real: (o) => [`esto es raro, no sale en mi feed. mira ${o.nombre}`, `ayúdame a mirar ${o.nombre}. no lo entiendo`]
+  juego: (o) => [`mira ${o.nombre}. tócalo`, `¿has visto ${o.nombre}? toca`],
+  cosa: (o) => [`¿has mirado ${o.nombre}?`, `toca ${o.nombre}`],
+  real: (o) => [`esto no sale en mi feed. mira ${o.nombre}`, `¿y ${o.nombre}? no lo entiendo`]
 };
 function programarIniciativa(ms) { clearTimeout(ini); ini = setTimeout(iniciativa, ms); }
 async function iniciativa() {
@@ -374,7 +374,7 @@ function pintarFinalExtra(id, modo, h) {
 }
 const REACC = {
   coche: {
-    algoritmo: ['jaja, ese anuncio era mío', 'mira, un reel. no mires la carretera', 'te dije que no se veía nada', 'cierra eso, o no. tú sabrás'],
+    algoritmo: ['jaja, ese anuncio era mío', 'mira, un reel. no mires la carretera', '¡cuidado con eso!'],
     real: ['uy, qué silencio. se ve todo', 'así sí se conduce']
   },
   julio: {
@@ -383,7 +383,7 @@ const REACC = {
   },
   compras: {
     algoritmo: ['dale, que se acaba', 'ese me queda bien, seguro', 'oferta! corre', 'no me mires así, es el algoritmo'],
-    real: ['elige lo que te guste', 'te queda bien']
+    real: ['rápido, rápido', 'te queda bien']
   },
   maqueta: {
     algoritmo: ['concéntrate. ignora el anuncio', 'q importante es todo, ¿no?', 'no mires el aviso, no mires'],
@@ -422,7 +422,7 @@ function quienEres() {
     pica += (h.compras || 0) + (h.tocados || 0);
     resiste += (h.noGracias || 0) + (h.abandonos || 0) + (h.cerrados || 0);
   });
-  if (!hay) return 'alguien que aún no me ha dado datos';
+  if (!hay) return 'alguien a quien aún no conozco';
   return pica > resiste ? 'alguien a quien se le vende fácil' : (resiste > pica ? 'alguien que no se deja' : 'alguien difícil de leer');
 }
 function datosFicha() {
@@ -440,7 +440,8 @@ function datosFicha() {
 // ---------- los juegos ----------
 const juego = $('#juego');
 let juegoActual = null;
-const DURACION = { coche: 20000, julio: 15000, compras: 50000, maqueta: 20000 };
+const DURACION = { coche: 20000, julio: 15000, compras: { real: 30000, algoritmo: 40000 }, maqueta: 20000 };
+const duracionDe = (id, modo) => (typeof DURACION[id] === 'object' ? DURACION[id][modo] : DURACION[id]);
 
 function decirJuego(texto) {
   Sonido.oso(texto);
@@ -458,16 +459,16 @@ const TECLA = (t) => `<kbd>${t}</kbd>`;
 const RATON = '<svg viewBox="0 0 24 32" width="20" height="26" aria-hidden="true"><rect x="2" y="2" width="20" height="28" rx="10" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 2v11" stroke="currentColor" stroke-width="2.5"/></svg>';
 const INICIO = {
   coche: {
-    algoritmo: { mando: `${RATON} o ${TECLA('←')} ${TECLA('→')}`, haz: 'Conduce y esquiva lo que cae.', para: 'Instagram te lo tira todo encima: así se siente conducir con el feed.' },
+    algoritmo: { mando: `${RATON} o ${TECLA('←')} ${TECLA('→')}`, haz: 'Conduce y esquiva lo que cae.', para: 'Instagram te lo tira todo encima.' },
     real: { mando: `${RATON} o ${TECLA('←')} ${TECLA('→')}`, haz: 'Conduce hasta la meta esquivando los conos.', para: 'Lo mismo, sin nada que te distraiga.' }
   },
   compras: {
-    algoritmo: { mando: `${RATON} toca`, haz: 'Toca la ropa para vestir a Algo. Cuesta: te interrumpen.', para: 'En la tienda de Instagram te cuelan anuncios y te sacan a otra página para comprar.' },
-    real: { mando: `${RATON} toca`, haz: 'Toca la ropa para vestir a Algo.', para: 'Aquí no hay precios ni prisas: eliges tú.' }
+    algoritmo: { mando: `${RATON} toca`, haz: 'Viste a Algo antes de que se acabe el tiempo.', para: 'Rellena las 4 partes. Te cuelan anuncios y te sacan de la tienda.' },
+    real: { mando: `${RATON} toca`, haz: 'Viste a Algo lo más rápido que puedas.', para: 'Rellena las 4 partes: cabeza, arriba, abajo y pies.' }
   },
   maqueta: {
     algoritmo: { mando: `${TECLA('espacio')} o ${RATON} clic`, haz: 'Suelta cada piso justo encima del anterior.', para: 'Los anuncios te caen encima y te hacen fallar.' },
-    real: { mando: `${TECLA('espacio')} o ${RATON} clic`, haz: 'Suelta cada piso justo encima del anterior.', para: 'Tranquilo, con cielo y sin avisos: sale mejor.' }
+    real: { mando: `${TECLA('espacio')} o ${RATON} clic`, haz: 'Suelta cada piso justo encima del anterior.', para: 'Sin anuncios ni avisos.' }
   }
 };
 const DEMOS = {
@@ -496,7 +497,7 @@ function abrirJuego(id, modo) {
   const zona = $('#juego-zona'), capa = $('#juego-capa');
   zona.innerHTML = ''; capa.innerHTML = '';
   let resultado = null, acabado = false, empezado = false, raf = 0, parar = () => {};
-  const dur = DURACION[id];
+  const dur = duracionDe(id, modo);
 
   // pantalla de antes: qué es y cómo se juega
   $('#inicio-version').textContent = VERSION[modo].nombre;
@@ -782,119 +783,40 @@ document.addEventListener('keydown', (e) => {
 // =============================================================
 // EL FINAL: ¿qué le das a Algo? → quita a Algo → tu ficha
 // =============================================================
-const fin = { hecho: false, cuentas: {}, vistas: 0, likes: 0, objetivo: null, origen: '', etiqueta: '', ganado: false, ultima: null };
-const FIN_TAGS = {
-  perros: { e: '🐶', label: 'amante de los perros', frase: 'perros… lo apunto', cartas: [['🐶', 'cachorros haciendo cosas'], ['🐕', 'perro contra aspiradora'], ['🦴', 'un golden en la nieve']] },
-  gym: { e: '🏋️', label: 'atleta de sofá', frase: 'ah, gym. lo veo, lo veo', cartas: [['🏋️', 'rutina de 5 minutos'], ['💪', 'lunes de pierna'], ['🥤', 'el batido secreto']] },
-  ofertas: { e: '🛍️', label: 'comprador compulsivo', frase: 'ofertas. mi tema favorito', cartas: [['🛍️', '-70% solo hoy'], ['🏷️', 'últimas unidades'], ['📦', 'envío gratis 24 h']] },
-  viajes: { e: '✈️', label: 'nómada de reels', frase: 'viajes. no has ido a ninguno, pero apunto', cartas: [['✈️', 'Bali en 3 días'], ['🧳', 'vuelos baratísimos'], ['🏝️', 'playa sin gente']] },
-  techno: { e: '🎧', label: 'fiestero de lunes', frase: 'techno. ya me lo imaginaba', cartas: [['🎧', 'set de 6 horas'], ['🪩', 'after en un sótano'], ['🔊', 'bajo que se siente']] },
-  recetas: { e: '🍳', label: 'chef de guardados', frase: 'recetas. las guardas y no las cocinas', cartas: [['🍳', 'pasta en 2 minutos'], ['🥑', 'la tostada perfecta'], ['🍰', 'tarta sin horno']] },
-  zen: { e: '🧘', label: 'maestro zen', frase: 'respira. yo también apunto', cartas: [['🧘', 'respira. otra vez'], ['🌿', 'sonidos de lluvia'], ['🕯️', 'rutina de noche']] },
-  arte: { e: '🎨', label: 'artista incomprendido', frase: 'arte. qué fino', cartas: [['🎨', 'ilustrando a mano'], ['🖌️', 'un mural en timelapse'], ['✏️', 'dibujo en 30 segundos']] },
-  libros: { e: '📚', label: 'intelectual de portada', frase: 'libros. de portada, seguro', cartas: [['📚', '5 libros para el verano'], ['🕯️', 'leer con lluvia'], ['☕', 'cafetería con libros']] }
-};
-const FIN_UMBRAL = 3;
+const fin = { hecho: false };
 const finEl = $('#final');
-const finPaso = (n) => [1, 3].forEach((i) => { $('#fin-' + i).hidden = i !== n; });
-const finDe = (k) => `${FIN_TAGS[k].e} ${FIN_TAGS[k].label}`;
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function etiquetaOrigen() {
-  const q = quienEres();
-  return q.includes('vende') ? '🛍️ comprador fácil' : q.includes('no se deja') ? '🛡️ imposible de convencer' : q.includes('difícil') ? '❓ un misterio' : '👤 un desconocido';
-}
-function pintarEtiqueta(cambia) {
-  const top = Object.entries(fin.cuentas).filter(([, n]) => n >= FIN_UMBRAL).sort((x, y) => y[1] - x[1])[0];
-  const nueva = top ? finDe(top[0]) : fin.origen;
-  const lbl = $('#fin-label');
-  if (nueva !== fin.etiqueta) {
-    fin.etiqueta = nueva; lbl.textContent = nueva;
-    if (cambia) { Sonido.play('hallazgo'); ['sacude', 'pop'].forEach((c) => { lbl.parentElement.parentElement.classList.remove(c); void lbl.offsetWidth; }); lbl.parentElement.parentElement.classList.add('sacude'); }
-  }
-  const n = fin.cuentas[fin.objetivo] || 0;
-  $('#fin-prog').innerHTML = Array.from({ length: FIN_UMBRAL }, (_, i) => `<span class="${i < n ? 'on' : ''}">${FIN_TAGS[fin.objetivo].e}</span>`).join('');
-}
-function nuevaCarta() {
-  const obj = fin.objetivo;
-  const forzar = fin.vistas >= 6 && fin.vistas % 2 === 0;
-  const tag = (forzar || Math.random() < 0.5) ? obj : azar(Object.keys(FIN_TAGS).filter((k) => k !== obj));
-  let c; do { c = azar(FIN_TAGS[tag].cartas); } while (fin.ultima === c[1]);
-  fin.ultima = c[1]; fin.actual = tag;
-  const r = $('#fin-reel');
-  r.className = 'fin-reel entra'; r.innerHTML = `<i>${c[0]}</i><b>${c[1]}</b>`;
-}
-function responderCarta(like) {
-  if (fin.ganado || $('#fin-1').hidden) return;
-  const tag = fin.actual, r = $('#fin-reel');
-  fin.vistas++;
-  r.className = 'fin-reel ' + (like ? 'sale-si' : 'sale-no');
-  Sonido.play(like ? 'pop' : 'whoosh');
-  if (like) { fin.likes++; fin.cuentas[tag] = (fin.cuentas[tag] || 0) + 1; }
-  pintarEtiqueta(true);
-  const quedan = FIN_UMBRAL - (fin.cuentas[fin.objetivo] || 0);
-  let dicho;
-  if (fin.etiqueta === finDe(fin.objetivo)) {
-    fin.ganado = true;
-    dicho = `¡no me lo creo! ahora eres ${fin.etiqueta}`;
-    setTimeout(() => { Sonido.play('fanfarria'); $('#fin-botones').hidden = true; $('#fin-sig').hidden = false; r.className = 'fin-reel gana'; r.innerHTML = `<i>🎉</i><b>¡Lo has engañado!</b>`; }, 380);
-  } else if (like) {
-    dicho = tag === fin.objetivo ? (quedan === 1 ? 'uy, uy… casi me convences' : FIN_TAGS[tag].frase) : FIN_TAGS[tag].frase;
-  } else {
-    dicho = azar(['¿pasas? eso también lo apunto', 'no te gusta. anotado', 'vale. te enseñaré menos de eso']);
-  }
-  $('#fin-algo1').textContent = dicho; Sonido.oso(dicho);
-  if (!fin.ganado) setTimeout(nuevaCarta, 320);
+// una prueba del expediente: mismo dato en las dos versiones, en barras
+function pruebaExp(icono, nombre, dato, unidad, k, apunte) {
+  const J = huella.juegos, a = J[k + '-algoritmo'], r = J[k + '-real'];
+  const va = a ? dato(a) : null, vr = r ? dato(r) : null;
+  const max = Math.max(va || 0, vr || 0, 1);
+  const fila = (txt, v, cls) => `<div class="exp-fila"><span>${txt}</span><div class="exp-barra ${v === null ? 'vacia' : cls}"><i style="width:${v === null ? 100 : Math.max(6, (v / max) * 100)}%"></i></div><b>${v === null ? '—' : (typeof unidad === 'string' ? v + ' ' + unidad : plural(v, unidad[0], unidad[1]))}</b></div>`;
+  return `<article class="exp-prueba"><h3><i>${icono}</i>${nombre}</h3>${fila('Instagram', va, 'insta')}${fila('De verdad', vr, 'real')}<p>${a ? apunte(a) : 'Aún no has jugado la versión Instagram.'}</p></article>`;
 }
 function abrirFinal() {
-  Object.assign(fin, { cuentas: {}, vistas: 0, likes: 0, ganado: false, ultima: null, origen: etiquetaOrigen() });
-  fin.etiqueta = ''; fin.objetivo = azar(Object.keys(FIN_TAGS));
-  $('#fin-reto').innerHTML = `Haz que Algo crea que eres <b>${finDe(fin.objetivo)}</b>`;
-  $('#fin-botones').hidden = false; $('#fin-sig').hidden = true; $('#fin-algo1').textContent = 'dale like a lo que quieras. yo voy apuntando';
-  pintarEtiqueta(false); nuevaCarta(); finPaso(1);
+  const hoy = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+  const pruebas = [
+    pruebaExp('🚗', 'Conducir', (h) => h.choques || 0, ['choque', 'choques'], 'coche', (h) => `Tocaste ${plural(h.tocados || 0, 'anuncio', 'anuncios')} y cerraste ${h.cerrados || 0}.`),
+    pruebaExp('👗', 'Vestir a Algo', (h) => h.segundos || 0, 's', 'compras', (h) => `Te sacaron de la tienda ${plural(h.desvios || 0, 'vez', 'veces')} y dijiste que no ${plural(h.noGracias || 0, 'vez', 'veces')}.`),
+    pruebaExp('🏗️', 'Maqueta', (h) => h.pisos || 0, ['piso', 'pisos'], 'maqueta', (h) => `Te cayeron ${plural(h.avisos || 0, 'anuncio', 'anuncios')} encima.`)
+  ].join('');
+  const n = chat.cosas.length, ok = chat.veredicto.filter((v) => v === 'si').length;
+  const deducciones = n ? `<section class="exp-bloque"><h3>Lo que Algo ha deducido</h3><p class="exp-acierto"><b>${ok} de ${n}</b> aciertos</p><ul class="exp-chips">${chat.cosas.map(([, c], i) => `<li class="${chat.veredicto[i] === 'si' ? 'si' : 'no'}"><b>${chat.veredicto[i] === 'si' ? '✔' : '✘'}</b> ${esc(c)}</li>`).join('')}</ul></section>` : '';
+  $('#exp').innerHTML = `
+    <header class="exp-cab"><img src="img/algo-base.webp" alt=""><div><p class="etiqueta">Expediente · ${hoy}</p><h2>Algo cree que eres ${esc(quienEres())}</h2></div></header>
+    <section class="exp-bloque"><h3>Tus juegos</h3><div class="exp-pruebas">${pruebas}</div></section>
+    ${deducciones}
+    <p class="exp-cierre">Instagram te apunta por lo que haces, no por lo que eres.</p>
+    <a class="boton boton-borde" id="exp-otra" href="#habitacion" data-ir="habitacion" data-reiniciar="1">volver a empezar</a>`;
   finEl.hidden = false; $('#ficha').hidden = true;
-  actualizarPasos();
+  fin.hecho = true; pintarPista(); Sonido.play('fanfarria');
+  $('#exp-otra').addEventListener('click', () => { finEl.hidden = true; });
 }
-function reiniciarFinal() { fin.hecho = false; fin.ganado = false; finEl.hidden = true; }
+function reiniciarFinal() { fin.hecho = false; finEl.hidden = true; }
 $('#ficha-buscar').addEventListener('click', abrirFinal);
 $('#paso-final').addEventListener('click', () => { if (chat.terminado) { Sonido.play('clic'); abrirFinal(); } });
-$('#fin-si').addEventListener('click', () => responderCarta(true));
-$('#fin-no').addEventListener('click', () => responderCarta(false));
-$('#fin-reel').addEventListener('click', () => responderCarta(true));
-document.addEventListener('keydown', (e) => {
-  if (finEl.hidden || $('#fin-1').hidden) return;
-  if (e.key === 'ArrowRight') responderCarta(true);
-  if (e.key === 'ArrowLeft') responderCarta(false);
-});
-$('#fin-sig').addEventListener('click', () => {
-  $('#fin-titulo').textContent = `Ahora Algo cree que eres ${fin.etiqueta}`;
-  $('#fin-datos').innerHTML = datosFicha().slice(0, 3).map(([a]) => `<li>${a}</li>`).join('');
-  $('#fin-emoji').textContent = '🔄';
-  $('#fin-tu').textContent = `Antes: ${fin.origen}. Te cambié en ${fin.vistas} toques.`;
-  $('#fin-frase').textContent = '¿Eres tú o son tus toques? Instagram te dibuja por lo que tocas, no por lo que eres.';
-  finPaso(3); fin.hecho = true; pintarPista(); Sonido.play('fanfarria');
-});
-$('#fin-otra').addEventListener('click', () => { finEl.hidden = true; });
-$('#fin-guardar').addEventListener('click', () => {
-  const c = document.createElement('canvas'); c.width = 800; c.height = 1100;
-  const g = c.getContext('2d');
-  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 800, 1100);
-  g.fillStyle = '#F6EEE4'; g.fillRect(40, 40, 720, 8);
-  const envolver = (txt, x, y, ancho, alto) => { let linea = ''; txt.split(' ').forEach((p) => { const t = linea + p + ' '; if (g.measureText(t).width > ancho && linea) { g.fillText(linea, x, y); y += alto; linea = p + ' '; } else linea = t; }); g.fillText(linea, x, y); return y + alto; };
-  g.textAlign = 'left';
-  g.fillStyle = '#B0704A'; g.font = '700 18px Anybody, sans-serif'; g.fillText('TU FICHA SEGÚN ALGO', 60, 110);
-  g.fillStyle = '#3B2418'; g.font = '900 44px Anybody, sans-serif';
-  let y = envolver($('#fin-titulo').textContent, 60, 170, 680, 54) + 16;
-  g.fillStyle = '#B0704A'; g.font = '700 16px Anybody, sans-serif'; g.fillText('LO QUE HA APRENDIDO', 60, y); y += 36;
-  datosFicha().forEach(([t, p]) => {
-    g.fillStyle = '#C6E35A'; g.fillRect(60, y - 13, 10, 10);
-    g.fillStyle = '#3B2418'; g.font = '700 22px Anybody, sans-serif'; g.fillText(t, 84, y); y += 46;
-  });
-  y += 10; g.fillStyle = '#3B2418'; g.font = '700 22px Anybody, sans-serif'; y = envolver($('#fin-tu').textContent, 60, y, 680, 30) + 24;
-  g.font = '900 26px Anybody, sans-serif'; envolver($('#fin-frase').textContent, 60, y, 680, 34);
-  g.fillStyle = '#8A8178'; g.font = '500 15px Anybody, sans-serif';
-  g.fillText('¿Qué sabe Algo de ti? · Taller 2 Web · Elisava', 60, 1060);
-  const a = document.createElement('a'); a.download = 'mi-ficha-algo.png'; a.href = c.toDataURL('image/png'); a.click();
-});
 
 function pintarPista() {
   $('#pista').innerHTML = '<b>Toca lo marcado con ✦.</b> Cuando acabes, habla con Algo.';

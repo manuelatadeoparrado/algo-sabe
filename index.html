@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=44">
+  <link rel="stylesheet" href="css/style.css?v=45">
 </head>
 <body data-escena="entrada">
 
@@ -28,7 +28,7 @@
     <ol class="pasos" id="pasos">
       <li data-paso="1"><a href="#habitacion" data-ir="habitacion"><b>1</b>Explora su casa</a></li>
       <li data-paso="2"><a href="#hablar" data-ir="hablar"><b>2</b>Habla con Algo</a></li>
-      <li data-paso="3"><button class="paso-fijo" id="paso-final" type="button" disabled><b>3</b>Engaña a Algo</button></li>
+      <li data-paso="3"><button class="paso-fijo" id="paso-final" type="button" disabled><b>3</b>Tu expediente</button></li>
     </ol>
   </footer>
 
@@ -36,8 +36,8 @@
     <div class="contexto-caja">
       <p class="etiqueta">el contexto</p>
       <h2 id="contexto-t">¿De qué va esto?</h2>
-      <div class="tarj"><b class="n">1</b><p><strong>Qué es</strong>La casa de Algo, el algoritmo de Instagram hecho peluche. Busca, juega y habla con él.</p></div>
-      <div class="tarj"><b class="n">2</b><p><strong>Cómo va</strong>Cada juego tiene dos versiones: la de Instagram, llena de anuncios, y la de verdad, limpia.</p></div>
+      <div class="tarj"><b class="n">1</b><p><strong>Qué es</strong>La casa de Algo, el algoritmo de Instagram hecho peluche. Juega con sus cosas y habla con él.</p></div>
+      <div class="tarj"><b class="n">2</b><p><strong>Cómo va</strong>Cada juego tiene dos versiones: la de Instagram, con anuncios, y la de verdad.</p></div>
       <div class="tarj"><b class="n">3</b><p><strong>Por qué</strong>Instagram te dibuja por lo que haces, no por lo que eres. Aquí lo ves.</p></div>
       <button class="boton boton-grande" id="contexto-cerrar" type="button">entendido, a jugar</button>
     </div>
@@ -58,7 +58,7 @@
     <p class="globo globo-entrada" id="globo-entrada" hidden></p>
 
     <div class="opciones" id="opciones" hidden>
-      <p class="entrada-explica"><b>Algo cree que te conoce. Demuéstrale que no.</b> Es un algoritmo de Instagram con forma de peluche. Juega con las cosas de su casa y mira lo que va apuntando de ti. Al final te dará tu ficha.</p>
+      <p class="entrada-explica"><b>Algo cree que te conoce. Demuéstrale que no.</b> Algo es el algoritmo de Instagram hecho peluche. Juega con sus cosas y mira lo que apunta de ti. Al final te enseña tu expediente.</p>
       <a class="opcion" href="#habitacion" data-ir="habitacion"><span>01</span>pasa, te enseño mi cuarto<small>empieza aquí</small></a>
     </div>
     <button class="saltar" id="saltar" type="button">saltar</button>
@@ -140,49 +140,21 @@
         <p class="etiqueta">Lo que Algo ha decidido que eres</p>
         <p class="ficha-frase" id="ficha-frase"></p>
         <ul class="ficha-lista" id="ficha-lista"></ul>
-        <p class="ficha-final">Última prueba. <b>Ahora engáñame tú a mí.</b></p>
+        <p class="ficha-final">Ya tengo tu expediente. <b>Mira lo que he apuntado.</b></p>
         <div class="ficha-pie">
-          <button class="boton boton-grande" id="ficha-buscar" type="button">vale, a engañarlo →</button>
+          <button class="boton boton-grande" id="ficha-buscar" type="button">ver mi expediente →</button>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="fin" id="final" hidden role="dialog" aria-modal="true" aria-label="Lo último">
-    <div class="fin-caja">
-      <section class="fin-paso" id="fin-1">
-        <p class="fin-reto" id="fin-reto"></p>
-        <div class="fin-etiqueta" id="fin-etiqueta">
-          <img src="img/algo-base.webp" alt="">
-          <div><small>Algo cree que eres</small><b id="fin-label"></b></div>
-        </div>
-        <div class="fin-prog" id="fin-prog" aria-label="Lo que le falta a Algo para creérselo"></div>
-        <div class="fin-mazo"><button class="fin-reel" id="fin-reel" type="button" aria-label="Me gusta"></button></div>
-        <div class="fin-botones" id="fin-botones">
-          <button class="fin-b fin-b-no" id="fin-no" type="button">✖️ pasar</button>
-          <button class="fin-b fin-b-si" id="fin-si" type="button">❤️ me gusta</button>
-        </div>
-        <button class="boton boton-lima" id="fin-sig" type="button" hidden>ver mi ficha →</button>
-        <p class="fin-algo" id="fin-algo1" aria-live="polite"></p>
-      </section>
-
-      <section class="fin-paso" id="fin-3" hidden>
-        <p class="etiqueta">tu ficha según algo</p>
-        <h2 id="fin-titulo"></h2>
-        <ul class="fin-chips" id="fin-datos"></ul>
-        <div class="fin-sin"><span id="fin-emoji"></span><b id="fin-tu"></b></div>
-        <p class="pfin-frase" id="fin-frase"></p>
-        <div class="pfin-botones">
-          <button class="boton boton-lima" id="fin-guardar" type="button">guardar imagen</button>
-          <a class="boton boton-borde" id="fin-otra" href="#habitacion" data-ir="habitacion" data-reiniciar="1">volver a empezar</a>
-        </div>
-      </section>
-    </div>
+  <div class="fin" id="final" hidden role="dialog" aria-modal="true" aria-label="Tu expediente">
+    <div class="exp" id="exp"></div>
   </div>
 
-  <script src="js/sonido.js?v=44"></script>
-  <script src="js/respuestas.js?v=44"></script>
-  <script src="js/juegos.js?v=44"></script>
-  <script src="js/script.js?v=44"></script>
+  <script src="js/sonido.js?v=45"></script>
+  <script src="js/respuestas.js?v=45"></script>
+  <script src="js/juegos.js?v=45"></script>
+  <script src="js/script.js?v=45"></script>
 </body>
 </html>

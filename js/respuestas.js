@@ -55,7 +55,7 @@ const JUEGOS = {
   },
   compras: {
     titulo: 'vístete',
-    ayuda: { algoritmo: 'toca la ropa para ponérsela a algo', real: 'toca la ropa para ponérsela a algo' },
+    ayuda: { algoritmo: '', real: '' },
     antes: { algoritmo: 'te visto yo, q sé lo q te pega', real: 'ponme lo q quieras. aquí no hay precios' },
     dato: { texto: 'En 2025, 196.175 de los 200.966 millones de dólares que ingresó Meta, la dueña de Instagram, salieron de la publicidad: el 97,6 %.', fuente: 'Meta, resultados del año 2025' }
   },
