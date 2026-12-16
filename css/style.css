@@ -997,14 +997,3 @@ button.paso-fijo:disabled { cursor: default; opacity: .55; }
 .v2-ropa .producto-foto { aspect-ratio: 4 / 3; }
 .juego-ayuda:empty { display: none; }
 
-/* el juego como recuadro dentro de la casa (solo escritorio; en móvil sigue a pantalla completa) */
-@media (min-width: 701px) {
-  .juego {
-    inset: 12px clamp(18px, 2.6vw, 40px) 20px;
-    border: 3px solid var(--texto);
-    border-radius: 28px;
-    overflow: hidden;
-    box-shadow: 8px 8px 0 var(--acento), 0 0 0 100vmax rgba(255, 255, 255, .74);
-  }
-  .juego-cabecera { border-bottom-width: 2px; }
-}
