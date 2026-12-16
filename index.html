@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Algo · ¿Y si mi algoritmo pudiera hablar por mí?</title>
+  <meta name="description" content="Algo es un algoritmo de Instagram hecho peluche. Te enseña su casa, juegas con sus cosas y, mientras, aprende de ti.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=44">
+</head>
+<body data-escena="entrada">
+
+  <header class="barra">
+    <a class="marca" href="#entrada" data-ir="entrada"><b>¿Qué sabe Algo de ti?</b><span id="donde">entrada</span></a>
+    <button class="interruptor" id="interruptor" type="button" aria-pressed="false">
+      <span class="interruptor-algoritmo">como lo ve instagram</span>
+      <span class="interruptor-bola"></span>
+      <span class="interruptor-real">de verdad</span>
+    </button>
+    <button class="contexto-btn" id="contexto-abrir" type="button">¿de qué va esto?</button>
+    <button class="sonido-btn" id="sonido-btn" type="button" aria-pressed="true" aria-label="Quitar el sonido"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="onda" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="tacha" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+
+  <footer class="pie-nav">
+    <ol class="pasos" id="pasos">
+      <li data-paso="1"><a href="#habitacion" data-ir="habitacion"><b>1</b>Explora su casa</a></li>
+      <li data-paso="2"><a href="#hablar" data-ir="hablar"><b>2</b>Habla con Algo</a></li>
+      <li data-paso="3"><span class="paso-fijo"><b>3</b>Qué le das a Algo</span></li>
+    </ol>
+  </footer>
+
+  <div class="contexto" id="contexto" hidden role="dialog" aria-modal="true" aria-labelledby="contexto-t">
+    <div class="contexto-caja">
+      <p class="etiqueta">el contexto</p>
+      <h2 id="contexto-t">¿De qué va esto?</h2>
+      <div class="tarj"><b class="n">1</b><p><strong>Qué es</strong>La casa de Algo, el algoritmo de Instagram hecho peluche. Busca, juega y habla con él.</p></div>
+      <div class="tarj"><b class="n">2</b><p><strong>Cómo va</strong>Cada juego tiene dos versiones: la de Instagram, llena de anuncios, y la de verdad, limpia.</p></div>
+      <div class="tarj"><b class="n">3</b><p><strong>Por qué</strong>Instagram te dibuja por lo que haces, no por lo que eres. Aquí lo ves.</p></div>
+      <button class="boton boton-grande" id="contexto-cerrar" type="button">entendido, a jugar</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       1 · ALGO LLEGA A SU CASA
+       ========================================================= -->
+  <section class="escena entrada" id="entrada">
+    <div class="fachada">
+      <div class="marco">
+        <div class="dentro"><img src="img/habitacion-algoritmo.webp" alt=""></div>
+        <div class="puerta" id="puerta"><i class="pomo"></i><span class="numero">2.244</span></div>
+      </div>
+      <div class="felpudo">hola</div>
+    </div>
+    <div class="algo-entra" id="algo-entra"><span class="cuerpo cuerpo-hd"><span class="sombra"></span><img src="img/algo-base.webp" alt="Algo, un peluche marrón con gorrito verde lima"></span></div>
+    <p class="globo globo-entrada" id="globo-entrada" hidden></p>
+
+    <div class="opciones" id="opciones" hidden>
+      <p class="entrada-explica"><b>Algo cree que te conoce. Demuéstrale que no.</b> Es un algoritmo de Instagram con forma de peluche. Juega con las cosas de su casa y mira lo que va apuntando de ti. Al final te dará tu ficha.</p>
+      <a class="opcion" href="#habitacion" data-ir="habitacion"><span>01</span>pasa, te enseño mi cuarto<small>empieza aquí</small></a>
+    </div>
+    <button class="saltar" id="saltar" type="button">saltar</button>
+  </section>
+
+  <!-- =========================================================
+       2 · LA CASA DE ALGO (los juegos salen de aquí)
+       ========================================================= -->
+  <section class="escena habitacion" id="habitacion">
+    <div class="habitacion-cabecera">
+      <p class="ayuda-casa" id="pista"></p>
+      <a class="ir-hablar" id="ir-final" href="#habitacion" data-ir="habitacion" data-reiniciar="1" hidden>volver a empezar</a>
+    </div>
+
+    <div class="cuarto" id="cuarto">
+      <img class="cuarto-img img-algoritmo" src="img/habitacion-algoritmo.webp" alt="La habitación que se imagina el algoritmo">
+      <img class="cuarto-img img-real" src="img/habitacion-real.webp" alt="La habitación de verdad">
+      <div class="objetos" id="objetos"></div>
+      <div class="algo-cuarto" id="algo-cuarto"><span class="cuerpo cuerpo-hd"><span class="sombra"></span><img src="img/algo-base.webp" alt="Algo"></span></div>
+      <p class="globo globo-cuarto" id="globo-cuarto" hidden></p>
+      <aside class="cree" id="cree" aria-live="polite"></aside>
+    </div>
+
+    <!-- El juego se abre encima de la habitación -->
+    <div class="juego" id="juego" hidden>
+      <div class="juego-cabecera">
+        <p class="etiqueta" id="juego-titulo"></p>
+        <button class="interruptor" id="juego-modo" type="button" aria-pressed="false"><span class="interruptor-algoritmo">versión instagram</span><span class="interruptor-bola"></span><span class="interruptor-real">versión de verdad</span></button>
+        <p class="juego-ayuda" id="juego-ayuda"></p>
+        <div class="juego-tiempo"><i id="juego-tiempo"></i></div>
+        <button class="salir" id="juego-cerrar" type="button">← volver a la casa <kbd>esc</kbd></button>
+      </div>
+      <div class="juego-zona" id="juego-zona"></div>
+      <div class="juego-capa" id="juego-capa"></div>
+      <div class="juego-inicio" id="juego-inicio" hidden>
+        <div class="juego-inicio-caja">
+          <p class="etiqueta" id="inicio-version"></p>
+          <h2 id="inicio-titulo"></h2>
+          <div class="demo" id="inicio-demo" aria-hidden="true"></div>
+          <p class="inicio-mando" id="inicio-mando"></p>
+          <p class="inicio-como" id="inicio-como"></p>
+          <p class="inicio-que" id="inicio-que"></p>
+          <p class="inicio-record" id="inicio-record" hidden></p>
+          <button class="boton boton-grande" id="inicio-empezar" type="button">empezar</button>
+        </div>
+      </div>
+      <div class="juego-final" id="juego-final" hidden>
+        <div class="juego-final-algo"><span class="cuerpo cuerpo-hd"><span class="sombra"></span><img id="final-algo" src="img/algo-rie.webp" alt=""></span></div>
+        <div>
+          <p class="juego-final-frase" id="final-frase"></p>
+          <p class="juego-final-cifras" id="final-cifras"></p>
+          <p class="juego-final-comparar" id="final-comparar"></p>
+          <p class="juego-final-record" id="final-record" hidden></p>
+          <p class="dato"><b>Dato real</b><span id="final-dato"></span><small id="final-fuente"></small></p>
+          <div class="juego-final-botones">
+            <button class="boton boton-lima" id="final-volver" type="button">volver a la habitación →</button>
+            <button class="boton-flojo" id="final-otro" type="button"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3 · HABLA CON ALGO (sobre ti)
+       ========================================================= -->
+  <section class="escena hablar" id="hablar">
+    <div class="hablar-algo" id="hablar-algo">
+      <span class="cuerpo cuerpo-hd"><span class="sombra"></span><img id="algo-hablar" src="img/algo-base.webp" alt="Algo"></span>
+    </div>
+
+    <div class="hablar-columna">
+      <div class="chat-log" id="chat-log" aria-live="polite"></div>
+      <div class="chat-opciones" id="chat-opciones"></div>
+      <p class="chat-privacidad">Nada de lo que haces aquí se guarda ni se envía: se borra al cerrar la pestaña.</p>
+
+      <div class="ficha" id="ficha" hidden>
+        <p class="etiqueta">Lo que Algo ha decidido que eres</p>
+        <p class="ficha-frase" id="ficha-frase"></p>
+        <ul class="ficha-lista" id="ficha-lista"></ul>
+        <p class="ficha-final">Una cosa más. <b>Mira lo que me das sin darte cuenta.</b></p>
+        <div class="ficha-pie">
+          <button class="boton boton-grande" id="ficha-buscar" type="button">seguir →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="fin" id="final" hidden role="dialog" aria-modal="true" aria-label="Lo último">
+    <div class="fin-caja">
+      <section class="fin-paso" id="fin-1">
+        <h2>¿Qué le das a Algo?</h2>
+        <div class="fin-doble">
+          <ul class="fin-toggles" id="fin-toggles"></ul>
+          <div class="fin-movil"><div class="fin-feed" id="fin-feed" aria-live="polite"></div></div>
+        </div>
+        <div class="fin-medidor" id="fin-medidor" aria-live="polite"></div>
+        <p class="fin-algo" id="fin-algo1"></p>
+        <button class="boton boton-lima" id="fin-sig1" type="button">seguir →</button>
+      </section>
+
+      <section class="fin-paso" id="fin-2" hidden>
+        <h2 id="fin-h2">Quita a Algo</h2>
+        <div class="fin-cosas" id="fin-cosas"></div>
+        <p class="fin-algo" id="fin-algo2"></p>
+        <div class="fin-pregunta" id="fin-pregunta" hidden>
+          <h3>¿Qué te queda sin mí?</h3>
+          <div class="fin-resp" id="fin-resp"></div>
+        </div>
+      </section>
+
+      <section class="fin-paso" id="fin-3" hidden>
+        <p class="etiqueta">tu ficha según algo</p>
+        <h2 id="fin-titulo"></h2>
+        <ul class="fin-chips" id="fin-datos"></ul>
+        <div class="fin-sin"><span id="fin-emoji"></span><b id="fin-tu"></b></div>
+        <p class="pfin-frase" id="fin-frase"></p>
+        <div class="pfin-botones">
+          <button class="boton boton-lima" id="fin-guardar" type="button">guardar imagen</button>
+          <a class="boton boton-borde" id="fin-otra" href="#habitacion" data-ir="habitacion" data-reiniciar="1">volver a empezar</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="js/sonido.js?v=44"></script>
+  <script src="js/respuestas.js?v=44"></script>
+  <script src="js/juegos.js?v=44"></script>
+  <script src="js/script.js?v=44"></script>
+</body>
+</html>
