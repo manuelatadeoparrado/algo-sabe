@@ -581,6 +581,7 @@ function cerrarJuego() {
 $('#juego-cerrar').addEventListener('click', () => { cerrarJuego(); despuesDeJugar(); });
 $('#final-volver').addEventListener('click', () => { cerrarJuego(); despuesDeJugar(); });
 function despuesDeJugar() {
+  actualizarPasos();
   if (!jugados.size) return;
   pose(imgCuarto, 'rie');
   decir(jugados.size >= 3 ? 'ya lo has jugado todo. ven a hablar conmigo' : `vale, ya se cosas de ti. quedan ${3 - jugados.size} juegos. o ven a hablar`);
