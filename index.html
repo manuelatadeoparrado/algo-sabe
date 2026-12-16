@@ -27,7 +27,7 @@
     <ol class="pasos" id="pasos">
       <li data-paso="1"><a href="#habitacion" data-ir="habitacion"><b>1</b>Explora su casa</a></li>
       <li data-paso="2"><a href="#hablar" data-ir="hablar"><b>2</b>Habla con Algo</a></li>
-      <li data-paso="3"><span class="paso-fijo"><b>3</b>Qué le das a Algo</span></li>
+      <li data-paso="3"><span class="paso-fijo"><b>3</b>Engaña a Algo</span></li>
     </ol>
   </footer>
 
@@ -69,6 +69,7 @@
   <section class="escena habitacion" id="habitacion">
     <div class="habitacion-cabecera">
       <p class="ayuda-casa" id="pista"></p>
+      <a class="hablar-cta" id="ir-hablar" href="#hablar" data-ir="hablar" hidden>habla conmigo →</a>
       <a class="ir-hablar" id="ir-final" href="#habitacion" data-ir="habitacion" data-reiniciar="1" hidden>volver a empezar</a>
     </div>
 
@@ -138,9 +139,9 @@
         <p class="etiqueta">Lo que Algo ha decidido que eres</p>
         <p class="ficha-frase" id="ficha-frase"></p>
         <ul class="ficha-lista" id="ficha-lista"></ul>
-        <p class="ficha-final">Una cosa más. <b>Mira lo que me das sin darte cuenta.</b></p>
+        <p class="ficha-final">Última prueba. <b>Ahora engáñame tú a mí.</b></p>
         <div class="ficha-pie">
-          <button class="boton boton-grande" id="ficha-buscar" type="button">seguir →</button>
+          <button class="boton boton-grande" id="ficha-buscar" type="button">vale, a engañarlo →</button>
         </div>
       </div>
     </div>
@@ -149,24 +150,19 @@
   <div class="fin" id="final" hidden role="dialog" aria-modal="true" aria-label="Lo último">
     <div class="fin-caja">
       <section class="fin-paso" id="fin-1">
-        <h2>¿Qué le das a Algo?</h2>
-        <div class="fin-doble">
-          <ul class="fin-toggles" id="fin-toggles"></ul>
-          <div class="fin-movil"><div class="fin-feed" id="fin-feed" aria-live="polite"></div></div>
+        <p class="fin-reto" id="fin-reto"></p>
+        <div class="fin-etiqueta" id="fin-etiqueta">
+          <img src="img/algo-base.webp" alt="">
+          <div><small>Algo cree que eres</small><b id="fin-label"></b></div>
         </div>
-        <div class="fin-medidor" id="fin-medidor" aria-live="polite"></div>
-        <p class="fin-algo" id="fin-algo1"></p>
-        <button class="boton boton-lima" id="fin-sig1" type="button">seguir →</button>
-      </section>
-
-      <section class="fin-paso" id="fin-2" hidden>
-        <h2 id="fin-h2">Quita a Algo</h2>
-        <div class="fin-cosas" id="fin-cosas"></div>
-        <p class="fin-algo" id="fin-algo2"></p>
-        <div class="fin-pregunta" id="fin-pregunta" hidden>
-          <h3>¿Qué te queda sin mí?</h3>
-          <div class="fin-resp" id="fin-resp"></div>
+        <div class="fin-prog" id="fin-prog" aria-label="Lo que le falta a Algo para creérselo"></div>
+        <div class="fin-mazo"><button class="fin-reel" id="fin-reel" type="button" aria-label="Me gusta"></button></div>
+        <div class="fin-botones" id="fin-botones">
+          <button class="fin-b fin-b-no" id="fin-no" type="button">✖️ pasar</button>
+          <button class="fin-b fin-b-si" id="fin-si" type="button">❤️ me gusta</button>
         </div>
+        <button class="boton boton-lima" id="fin-sig" type="button" hidden>ver mi ficha →</button>
+        <p class="fin-algo" id="fin-algo1" aria-live="polite"></p>
       </section>
 
       <section class="fin-paso" id="fin-3" hidden>

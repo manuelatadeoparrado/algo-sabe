@@ -108,6 +108,8 @@ function actualizarPasos() {
     li.classList.toggle('actual', n === actual);
     li.classList.toggle('siguiente', n === sig && n !== actual);
   });
+  actualizarColumpio();
+  const cta = $('#ir-hablar'); if (cta) { const ver = esc === 'habitacion' && jugados.size >= 3 && !chat.terminado && $('#juego').hidden && $('#final').hidden; if (ver && cta.hidden) Sonido.play('notif'); cta.hidden = !ver; }
   document.body.classList.toggle('cuaderno-listo', !!(chat.terminado && chat.aprende !== null));
 }
 
@@ -293,11 +295,20 @@ cuarto.addEventListener('pointerdown', () => {
   despertar();
 });
 
+// Algo se columpia del interruptor para que se vea que se puede cambiar de habitación
+let columpioUsado = false, columpioListo = false, columpioDicho = false;
+function actualizarColumpio() {
+  const sw = $('#interruptor');
+  const ver = document.body.dataset.escena === 'habitacion' && !columpioUsado && (columpioListo || jugados.size > 0) && juego.hidden && $('#final').hidden;
+  if (ver && !columpioDicho) { columpioDicho = true; setTimeout(() => { decir('¿y si cambias de habitación? dale al interruptor'); pose(imgCuarto, 'senala'); setTimeout(() => pose(imgCuarto, 'quieto'), 1800); }, 600); }
+  sw.classList.toggle('llama', ver);
+}
 function cambiarModo(real) {
   document.body.classList.toggle('modo-real', real);
   $('#interruptor').setAttribute('aria-pressed', real);
 }
 $('#interruptor').addEventListener('click', () => {
+  columpioUsado = true; actualizarColumpio();
   const real = !document.body.classList.contains('modo-real');
   cambiarModo(real);
   huella[real ? 'real' : 'algoritmo']++;
@@ -306,6 +317,7 @@ $('#interruptor').addEventListener('click', () => {
 });
 
 function entrarHabitacion() {
+  if (!columpioListo) setTimeout(() => { columpioListo = true; actualizarColumpio(); }, 14000);
   pintarCree();
   programarIniciativa(6500);
   colocarAlgo();
@@ -769,73 +781,94 @@ document.addEventListener('keydown', (e) => {
 // =============================================================
 // EL FINAL: ¿qué le das a Algo? → quita a Algo → tu ficha
 // =============================================================
-const fin = { hecho: false, activos: new Set(), quitadas: new Set(), respuesta: '' };
-const FIN_TOGGLES = [['ubi', '📍', 'ubicación'], ['tiempo', '⏱️', 'tiempo'], ['likes', '❤️', 'likes'], ['busca', '🔍', 'búsquedas'], ['amigos', '👥', 'amigos']];
-const FIN_COSAS = [
-  { id: 'bolsas', e: '🛍️', t: 'compras', r: 'sin bolsas. sin prisa' },
-  { id: 'maleta', e: '🧳', t: 'viajes', r: 'ni viajo ni en reels' },
-  { id: 'pesas', e: '🏋️', t: 'gym', r: 'sin culpa. q raro' },
-  { id: 'corcho', e: '📌', t: 'tatuajes', r: 'ni idea de q quería' }
-];
-const FIN_RESP = [
-  ['🎨', 'lo q me gusta', 'eso no lo elige un algoritmo.'],
-  ['⏳', 'mi tiempo', 'tiempo. justo lo q quiero quitarte.'],
-  ['🤔', 'no sé', 'pensarlo ya es ganarme.']
-];
+const fin = { hecho: false, cuentas: {}, vistas: 0, likes: 0, objetivo: null, origen: '', etiqueta: '', ganado: false, ultima: null };
+const FIN_TAGS = {
+  perros: { e: '🐶', label: 'amante de los perros', frase: 'perros… lo apunto', cartas: [['🐶', 'cachorros haciendo cosas'], ['🐕', 'perro contra aspiradora'], ['🦴', 'un golden en la nieve']] },
+  gym: { e: '🏋️', label: 'atleta de sofá', frase: 'ah, gym. lo veo, lo veo', cartas: [['🏋️', 'rutina de 5 minutos'], ['💪', 'lunes de pierna'], ['🥤', 'el batido secreto']] },
+  ofertas: { e: '🛍️', label: 'comprador compulsivo', frase: 'ofertas. mi tema favorito', cartas: [['🛍️', '-70% solo hoy'], ['🏷️', 'últimas unidades'], ['📦', 'envío gratis 24 h']] },
+  viajes: { e: '✈️', label: 'nómada de reels', frase: 'viajes. no has ido a ninguno, pero apunto', cartas: [['✈️', 'Bali en 3 días'], ['🧳', 'vuelos baratísimos'], ['🏝️', 'playa sin gente']] },
+  techno: { e: '🎧', label: 'fiestero de lunes', frase: 'techno. ya me lo imaginaba', cartas: [['🎧', 'set de 6 horas'], ['🪩', 'after en un sótano'], ['🔊', 'bajo que se siente']] },
+  recetas: { e: '🍳', label: 'chef de guardados', frase: 'recetas. las guardas y no las cocinas', cartas: [['🍳', 'pasta en 2 minutos'], ['🥑', 'la tostada perfecta'], ['🍰', 'tarta sin horno']] },
+  zen: { e: '🧘', label: 'maestro zen', frase: 'respira. yo también apunto', cartas: [['🧘', 'respira. otra vez'], ['🌿', 'sonidos de lluvia'], ['🕯️', 'rutina de noche']] },
+  arte: { e: '🎨', label: 'artista incomprendido', frase: 'arte. qué fino', cartas: [['🎨', 'ilustrando a mano'], ['🖌️', 'un mural en timelapse'], ['✏️', 'dibujo en 30 segundos']] },
+  libros: { e: '📚', label: 'intelectual de portada', frase: 'libros. de portada, seguro', cartas: [['📚', '5 libros para el verano'], ['🕯️', 'leer con lluvia'], ['☕', 'cafetería con libros']] }
+};
+const FIN_UMBRAL = 3;
 const finEl = $('#final');
-const finPaso = (n) => [1, 2, 3].forEach((i) => { $('#fin-' + i).hidden = i !== n; });
+const finPaso = (n) => [1, 3].forEach((i) => { $('#fin-' + i).hidden = i !== n; });
+const finDe = (k) => `${FIN_TAGS[k].e} ${FIN_TAGS[k].label}`;
 
-function pintarFeed() {
-  const A = fin.activos, t = (k) => A.has(k);
-  const c1 = t('ubi') && t('busca') ? ['👟', 'a 300 m de ti'] : t('busca') ? ['👟', 'lo q buscaste'] : t('ubi') ? ['🏬', 'cerca de ti'] : ['🚗', 'seguro de coche'];
-  const c2 = t('tiempo') && t('likes') ? ['🏋️', 'más gym. otra vez'] : t('tiempo') ? ['▶️', 'otro igual'] : t('likes') ? ['❤️', 'como el del martes'] : ['🐱', 'gatitos al azar'];
-  const c3 = t('amigos') ? ['👯', 'la q sigue tu amiga'] : ['👤', 'cuenta al azar'];
-  $('#fin-feed').innerHTML = [c1, c2, c3].map(([e, a]) => `<article class="fin-card"><i>${e}</i><b>${a}</b></article>`).join('');
-  const n = A.size;
-  $('#fin-medidor').innerHTML = FIN_TOGGLES.map((_, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('');
-  $('#fin-algo1').textContent = ['no sé nada de ti', 'tiro a ciegas', 'empiezo a acertar', 'ya te voy conociendo', 'casi todo', 'lo sé todo. me lo has dado tú'][n];
-  document.querySelectorAll('#fin-toggles button').forEach((b) => { const on = A.has(b.dataset.k); b.setAttribute('aria-checked', on); b.classList.toggle('on', on); });
+function etiquetaOrigen() {
+  const q = quienEres();
+  return q.includes('vende') ? '🛍️ comprador fácil' : q.includes('no se deja') ? '🛡️ imposible de convencer' : q.includes('difícil') ? '❓ un misterio' : '👤 un desconocido';
 }
-function pintarCosas() {
-  $('#fin-cosas').innerHTML = FIN_COSAS.map((o) => `<button type="button" class="fin-cosa${fin.quitadas.has(o.id) ? ' quitada' : ''}" data-id="${o.id}" aria-label="quitar ${o.t}"><i>${o.e}</i><span>${o.t}</span></button>`).join('');
+function pintarEtiqueta(cambia) {
+  const top = Object.entries(fin.cuentas).filter(([, n]) => n >= FIN_UMBRAL).sort((x, y) => y[1] - x[1])[0];
+  const nueva = top ? finDe(top[0]) : fin.origen;
+  const lbl = $('#fin-label');
+  if (nueva !== fin.etiqueta) {
+    fin.etiqueta = nueva; lbl.textContent = nueva;
+    if (cambia) { Sonido.play('hallazgo'); ['sacude', 'pop'].forEach((c) => { lbl.parentElement.parentElement.classList.remove(c); void lbl.offsetWidth; }); lbl.parentElement.parentElement.classList.add('sacude'); }
+  }
+  const n = fin.cuentas[fin.objetivo] || 0;
+  $('#fin-prog').innerHTML = Array.from({ length: FIN_UMBRAL }, (_, i) => `<span class="${i < n ? 'on' : ''}">${FIN_TAGS[fin.objetivo].e}</span>`).join('');
+}
+function nuevaCarta() {
+  const obj = fin.objetivo;
+  const forzar = fin.vistas >= 6 && fin.vistas % 2 === 0;
+  const tag = (forzar || Math.random() < 0.5) ? obj : azar(Object.keys(FIN_TAGS).filter((k) => k !== obj));
+  let c; do { c = azar(FIN_TAGS[tag].cartas); } while (fin.ultima === c[1]);
+  fin.ultima = c[1]; fin.actual = tag;
+  const r = $('#fin-reel');
+  r.className = 'fin-reel entra'; r.innerHTML = `<i>${c[0]}</i><b>${c[1]}</b>`;
+}
+function responderCarta(like) {
+  if (fin.ganado || $('#fin-1').hidden) return;
+  const tag = fin.actual, r = $('#fin-reel');
+  fin.vistas++;
+  r.className = 'fin-reel ' + (like ? 'sale-si' : 'sale-no');
+  Sonido.play(like ? 'pop' : 'whoosh');
+  if (like) { fin.likes++; fin.cuentas[tag] = (fin.cuentas[tag] || 0) + 1; }
+  pintarEtiqueta(true);
+  const quedan = FIN_UMBRAL - (fin.cuentas[fin.objetivo] || 0);
+  let dicho;
+  if (fin.etiqueta === finDe(fin.objetivo)) {
+    fin.ganado = true;
+    dicho = `¡no me lo creo! ahora eres ${fin.etiqueta}`;
+    setTimeout(() => { Sonido.play('fanfarria'); $('#fin-botones').hidden = true; $('#fin-sig').hidden = false; r.className = 'fin-reel gana'; r.innerHTML = `<i>🎉</i><b>¡Lo has engañado!</b>`; }, 380);
+  } else if (like) {
+    dicho = tag === fin.objetivo ? (quedan === 1 ? 'uy, uy… casi me convences' : FIN_TAGS[tag].frase) : FIN_TAGS[tag].frase;
+  } else {
+    dicho = azar(['¿pasas? eso también lo apunto', 'no te gusta. anotado', 'vale. te enseñaré menos de eso']);
+  }
+  $('#fin-algo1').textContent = dicho; Sonido.oso(dicho);
+  if (!fin.ganado) setTimeout(nuevaCarta, 320);
 }
 function abrirFinal() {
-  fin.activos = new Set(FIN_TOGGLES.map((t) => t[0])); fin.quitadas = new Set(); fin.respuesta = '';
-  $('#fin-toggles').innerHTML = FIN_TOGGLES.map(([k, e, n]) => `<li><button type="button" role="switch" class="on" aria-checked="true" data-k="${k}"><i></i><span>${e} ${n}</span></button></li>`).join('');
-  $('#fin-pregunta').hidden = true; $('#fin-algo2').textContent = ''; $('#fin-h2').textContent = 'Quita a Algo';
-  pintarFeed(); pintarCosas(); finPaso(1);
+  Object.assign(fin, { cuentas: {}, vistas: 0, likes: 0, ganado: false, ultima: null, origen: etiquetaOrigen() });
+  fin.etiqueta = ''; fin.objetivo = azar(Object.keys(FIN_TAGS));
+  $('#fin-reto').innerHTML = `Haz que Algo crea que eres <b>${finDe(fin.objetivo)}</b>`;
+  $('#fin-botones').hidden = false; $('#fin-sig').hidden = true; $('#fin-algo1').textContent = 'dale like a lo que quieras. yo voy apuntando';
+  pintarEtiqueta(false); nuevaCarta(); finPaso(1);
   finEl.hidden = false; $('#ficha').hidden = true;
   actualizarPasos();
 }
-function reiniciarFinal() { fin.hecho = false; fin.activos = new Set(); fin.quitadas = new Set(); fin.respuesta = ''; finEl.hidden = true; }
+function reiniciarFinal() { fin.hecho = false; fin.ganado = false; finEl.hidden = true; }
 $('#ficha-buscar').addEventListener('click', abrirFinal);
-$('#fin-toggles').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  fin.activos.has(b.dataset.k) ? fin.activos.delete(b.dataset.k) : fin.activos.add(b.dataset.k);
-  Sonido.play('toggle'); pintarFeed();
+$('#fin-si').addEventListener('click', () => responderCarta(true));
+$('#fin-no').addEventListener('click', () => responderCarta(false));
+$('#fin-reel').addEventListener('click', () => responderCarta(true));
+document.addEventListener('keydown', (e) => {
+  if (finEl.hidden || $('#fin-1').hidden) return;
+  if (e.key === 'ArrowRight') responderCarta(true);
+  if (e.key === 'ArrowLeft') responderCarta(false);
 });
-$('#fin-sig1').addEventListener('click', () => { finPaso(2); Sonido.play('whoosh'); });
-$('#fin-cosas').addEventListener('click', (e) => {
-  const b = e.target.closest('.fin-cosa'); if (!b || fin.quitadas.has(b.dataset.id)) return;
-  const o = FIN_COSAS.find((x) => x.id === b.dataset.id);
-  fin.quitadas.add(o.id); b.classList.add('quitada'); Sonido.play('pop');
-  const quedan = FIN_COSAS.length - fin.quitadas.size;
-  $('#fin-algo2').textContent = quedan ? o.r : 'vacío.';
-  if (quedan) Sonido.oso(o.r);
-  if (!quedan) {
-    $('#fin-h2').textContent = 'Sin Algo';
-    $('#fin-resp').innerHTML = FIN_RESP.map(([e, t], i) => `<button type="button" class="fin-op" data-i="${i}"><i>${e}</i>${t}</button>`).join('');
-    $('#fin-pregunta').hidden = false; Sonido.play('hallazgo');
-  }
-});
-$('#fin-resp').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  const [em, t, r] = FIN_RESP[+b.dataset.i];
-  fin.respuesta = r; fin.emoji = em; fin.tu = t;
-  $('#fin-titulo').textContent = 'Algo cree que eres ' + quienEres();
-  $('#fin-datos').innerHTML = datosFicha().map(([a]) => `<li>${a}</li>`).join('');
-  $('#fin-emoji').textContent = em; $('#fin-tu').textContent = 'Sin él te queda: ' + t;
-  $('#fin-frase').textContent = 'Instagram te dibuja por lo que haces, no por lo que eres.';
+$('#fin-sig').addEventListener('click', () => {
+  $('#fin-titulo').textContent = `Ahora Algo cree que eres ${fin.etiqueta}`;
+  $('#fin-datos').innerHTML = datosFicha().slice(0, 3).map(([a]) => `<li>${a}</li>`).join('');
+  $('#fin-emoji').textContent = '🔄';
+  $('#fin-tu').textContent = `Antes: ${fin.origen}. Te cambié en ${fin.vistas} toques.`;
+  $('#fin-frase').textContent = '¿Eres tú o son tus toques? Instagram te dibuja por lo que tocas, no por lo que eres.';
   finPaso(3); fin.hecho = true; pintarPista(); Sonido.play('fanfarria');
 });
 $('#fin-otra').addEventListener('click', () => { finEl.hidden = true; });
