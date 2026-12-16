@@ -4,8 +4,8 @@ Actualizado: 07/12/2026 (2.ª vuelta)
 
 ## 1. OBJETIVO
 Web experimental sobre «Algo», un algoritmo de Instagram hecho peluche. Se hace en HTML, CSS y JS, sin librerías, y se publica con GitHub Pages:
-- Web: https://manuelatadeoparrado.github.io/ejercicio1/
-- Repo: `manuelatadeoparrado/ejercicio1`
+- Web: https://manuelatadeoparrado.github.io/algo-sabe/
+- Repo: `manuelatadeoparrado/algo-sabe`
 
 **Resultado esperado:** que quien entre se dé cuenta de lo que Instagram saca de lo que hace. Algo le enseña su casa, juega con él (versión algoritmo frente a versión real) y luego le dice quién «es».
 
@@ -125,7 +125,7 @@ No confundir con el curso de Figma de Tona y Carla. Carla dio feedback sobre est
 - Reacciones de Algo durante los juegos (REACC en js/script.js).
 - Tienda (versión Instagram): anuncios en medio, desvío a "otra página" falsa (sin campos reales), stock que baja, prendas que cambian de sitio, avisos "alguien se lo ha puesto". Duración 50 s.
 - Avatares: 1 accesorio por parte (4 pestañas). Muñeco en cama (real) y maleta (algoritmo).
-**6. Siguiente paso:** subir v37 a GitHub y verificar en https://manuelatadeoparrado.github.io/ejercicio1/ (?v=37). Luego, memoria/prototipo en Figma.
+**6. Siguiente paso:** subir v37 a GitHub y verificar en https://manuelatadeoparrado.github.io/algo-sabe/ (?v=37). Luego, memoria/prototipo en Figma.
 
 
 ---

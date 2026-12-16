@@ -108,6 +108,7 @@ function actualizarPasos() {
     li.classList.toggle('actual', n === actual);
     li.classList.toggle('siguiente', n === sig && n !== actual);
   });
+  const pf = $('#paso-final'); if (pf) pf.disabled = !chat.terminado;
   actualizarColumpio();
   const cta = $('#ir-hablar'); if (cta) { const ver = esc === 'habitacion' && jugados.size >= 3 && !chat.terminado && $('#juego').hidden && $('#final').hidden; if (ver && cta.hidden) Sonido.play('notif'); cta.hidden = !ver; }
   document.body.classList.toggle('cuaderno-listo', !!(chat.terminado && chat.aprende !== null));
@@ -855,6 +856,7 @@ function abrirFinal() {
 }
 function reiniciarFinal() { fin.hecho = false; fin.ganado = false; finEl.hidden = true; }
 $('#ficha-buscar').addEventListener('click', abrirFinal);
+$('#paso-final').addEventListener('click', () => { if (chat.terminado) { Sonido.play('clic'); abrirFinal(); } });
 $('#fin-si').addEventListener('click', () => responderCarta(true));
 $('#fin-no').addEventListener('click', () => responderCarta(false));
 $('#fin-reel').addEventListener('click', () => responderCarta(true));

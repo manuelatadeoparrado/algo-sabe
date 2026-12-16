@@ -959,3 +959,8 @@ body:has(#juego:not([hidden])) .barra .interruptor { display: none; }
 .interruptor.llama { animation: llama 1.4s ease-in-out infinite; }
 @keyframes llama { 0%, 100% { box-shadow: 0 0 0 0 rgba(198, 227, 90, .9); } 50% { box-shadow: 0 0 0 9px rgba(198, 227, 90, 0); } }
 @media (prefers-reduced-motion: reduce) { .interruptor.llama { animation: none; box-shadow: 0 0 0 4px var(--acento); } }
+
+/* paso 3: es un boton; hasta que acabas de hablar con Algo esta apagado */
+button.paso-fijo { background: none; font-family: inherit; cursor: pointer; }
+button.paso-fijo:disabled { cursor: default; opacity: .55; }
+.pasos li.siguiente button.paso-fijo:hover { background: var(--fondo); border-color: var(--texto); }

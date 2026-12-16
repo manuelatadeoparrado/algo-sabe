@@ -201,3 +201,8 @@ Criterio: que el coche sea en primera persona y más real, y que vestirse parezc
 - Coche: lo veía soso y mal hecho. ❌ Ahora vas dentro del coche, en primera persona: carretera en 3D con curvas, edificios del Eixample, árboles, el volante y el salpicadero. En modo real el salpicadero es el Lego rosa, cogemos gorritos y esquivamos conos. En modo algoritmo caen del cielo corazones, posts, reels y anuncios que tienes que esquivar; si te los comes, se te pegan al cristal. En el salpicadero llevas el móvil con el feed corriendo.
 - Vestirse: no me gustaba que el texto se pusiera encima de la ropa ni el estilo de dibujo. ❌ En modo algoritmo ahora es una tienda tipo Instagram Shop / tienda de moda: «ALGO STORE», fotos de producto en fondo gris, precios tachados en rojo y «-40%», y una hoja de compra de abajo con «AÑADIR A LA CESTA». En modo real es «lo q hay en el armario», sin precios. Ya no hay nada superpuesto: lo que te pones sale en los huecos de «tu look».
 - Quitado el logo «manuela. TadeoParrado» de la barra.
+
+## 16/12 · Versión final
+- Repo renombrado a `algo-sabe` y reorganizado: `css/`, `js/`, `img/` y los `.md` en la raíz.
+- Quitado el avatar (quedaba con mala calidad). Nuevo final: «Engaña a Algo».
+- Añadidos sonido y música, iniciativas de Algo, records en los juegos y botón «habla conmigo».

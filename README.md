@@ -4,7 +4,7 @@ Web interactiva de **Taller 2 Web · Elisava** (Manuela Tadeo Parrado).
 
 Algo es un algoritmo de Instagram hecho peluche. Entras en su casa, juegas con sus cosas en dos versiones (la de Instagram, llena de anuncios, y la de verdad), hablas con él y al final ves qué le das sin darte cuenta.
 
-**Web publicada:** https://manuelatadeoparrado.github.io/ejercicio1/
+**Web publicada:** https://manuelatadeoparrado.github.io/algo-sabe/
 
 ## Estructura
 
